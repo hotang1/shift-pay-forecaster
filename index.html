@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shift Pay Forecaster</title>
+</head>
+<body>
+  <h1>Shift Pay Forecaster</h1>
+  <button onclick="runCalculator()">Start</button>
+
+  <script>
+    function runCalculator() {
+        let answer = prompt("Enter another shift? (y/n): ");
+        let base_rate = Number(prompt("Base rate: "));
+        let shift_list = [];
+
+        while (answer === "y") {
+            let hours = Number(prompt("Enter hours: "));
+            let factor = Number(prompt("Enter factor: "));
+            let shift_gross = base_rate * hours * factor;
+            shift_list.push(shift_gross);
+            answer = prompt("Enter another shift? (y/n): ");
+        }
+
+        let gross_pay = shift_list.reduce((acc, x) => acc + x, 0);
+        let estimate_annual_pay = gross_pay * 26;
+
+        let tax_brackets = [
+            [0, 18200, 0], [18200, 45000 - 18200, 0.16], [45000, 135000 - 45000, 0.30],
+            [135000, 190000 - 135000, 0.37], [190000, Infinity, 0.45]
+        ];
+
+        let tax = 0;
+        for (const [lower, width, rate] of tax_brackets) {
+            let taxable = Math.max(Math.min(estimate_annual_pay - lower, width), 0);
+            tax += taxable * rate;
+        }
+
+        let help_brackets = [
+            [0, 67000, 0], [67000, 125000 - 67000, 0.15],
+            [125000, 179285 - 125000, 0.17],
+            [179285, Infinity, 0.10]
+        ];
+
+        let loan = 0;
+        for (const [lower, width, rate] of help_brackets) {
+            let help_loan = Math.max(Math.min(estimate_annual_pay - lower, width), 0);
+            loan += help_loan * rate;
+        }
+
+        let medicare = estimate_annual_pay * 0.02;
+        let payg1 = tax + loan + medicare;
+        let payg2 = payg1 / 26;
+        let nett_pay = gross_pay - payg2;
+        alert("Nett pay: $" + nett_pay.toFixed(2));
+    }
+  </script>
+</body>
+</html>
